@@ -1,0 +1,95 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+#include <iomanip>
+
+struct Team {
+    std::string name;
+    int played = 0;
+    int wins = 0;
+    int draws = 0;
+    int losses = 0;
+    int goalsFor = 0;
+    int goalsAgainst = 0;
+
+    int goalDifference() const {
+        return goalsFor - goalsAgainst;
+    }
+
+    int points() const {
+        return (wins * 3) + draws;
+    }
+};
+
+// Function to record a match result and update both teams
+void recordMatch(Team& home, Team& away, int homeGoals, int awayGoals) {
+    home.played++;
+    away.played++;
+    home.goalsFor += homeGoals;
+    home.goalsAgainst += awayGoals;
+    away.goalsFor += awayGoals;
+    away.goalsAgainst += homeGoals;
+
+    if (homeGoals > awayGoals) {
+        home.wins++;
+        away.losses++;
+    } else if (awayGoals > homeGoals) {
+        away.wins++;
+        home.losses++;
+    } else {
+        home.draws++;
+        away.draws++;
+    }
+}
+
+// Custom comparator to sort teams by Points -> Goal Difference -> Goals For
+bool compareTeams(const Team& a, const Team& b) {
+    if (a.points() != b.points()) {
+        return a.points() > b.points();
+    }
+    if (a.goalDifference() != b.goalDifference()) {
+        return a.goalDifference() > b.goalDifference();
+    }
+    return a.goalsFor > b.goalsFor;
+}
+
+int main() {
+    std::vector<Team> table = {
+        {"FC Barcelona"},
+        {"Real Madrid"},
+        {"Atletico Madrid"},
+        {"Real Betis"}
+    };
+
+    // Simulate a few sample matches
+    recordMatch(table[0], table[1], 3, 1); // Barcelona 3 - 1 Real Madrid
+    recordMatch(table[2], table[3], 1, 1); // Atletico 1 - 1 Real Betis
+    recordMatch(table[1], table[2], 2, 0); // Real Madrid 2 - 0 Atletico
+    recordMatch(table[3], table[0], 1, 2); // Real Betis 1 - 2 Barcelona
+
+    // Sort the standings
+    std::sort(table.begin(), table.end(), compareTeams);
+
+    // Print formatted La Liga table
+    std::cout << std::left << std::setw(18) << "Club"
+              << std::setw(5) << "MP"
+              << std::setw(5) << "W"
+              << std::setw(5) << "D"
+              << std::setw(5) << "L"
+              << std::setw(6) << "GD"
+              << std::setw(5) << "Pts" << "\n";
+    std::cout << std::string(49, '-') << "\n";
+
+    for (const auto& team : table) {
+        std::cout << std::left << std::setw(18) << team.name
+                  << std::setw(5) << team.played
+                  << std::setw(5) << team.wins
+                  << std::setw(5) << team.draws
+                  << std::setw(5) << team.losses
+                  << std::setw(6) << team.goalDifference()
+                  << std::setw(5) << team.points() << "\n";
+    }
+
+    return 0;
+}
